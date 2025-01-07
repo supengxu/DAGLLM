@@ -36,3 +36,16 @@ public interface IEdge
     /// </summary>
     EdgeType Type { get; }
 }
+
+/// <summary>
+/// Represents a conditional edge that uses a router function to determine the next node.
+/// </summary>
+public interface IConditionalEdge : IEdge
+{
+    /// <summary>
+    /// Evaluates the router function to determine the target node ID.
+    /// </summary>
+    /// <param name="state">The current workflow state.</param>
+    /// <returns>The target node ID.</returns>
+    string EvaluateTarget(IState state);
+}

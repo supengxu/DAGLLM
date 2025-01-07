@@ -82,7 +82,7 @@ public class GraphBuilder
         }
     }
 
-    private class ConditionalEdgeImpl : IEdge
+    private class ConditionalEdgeImpl : IConditionalEdge
     {
         public string SourceId { get; }
         public string TargetId { get; }
@@ -96,6 +96,8 @@ public class GraphBuilder
             Type = type;
             Router = router;
         }
+
+        public string EvaluateTarget(IState state) => Router(state);
     }
 
     private class Graph : IGraph
