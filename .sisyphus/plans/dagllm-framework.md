@@ -182,7 +182,7 @@ Wave FINAL (Integration + Verification):
 
 ## TODOs
 
-- [ ] 1. **Project Scaffolding**
+- [x] 1. **Project Scaffolding**
 
   **What to do**:
   - Create solution structure: DAGLLM.sln with 4 projects
@@ -240,7 +240,7 @@ Wave FINAL (Integration + Verification):
   - Message: `chore: initialize solution structure`
   - Files: DAGLLM.sln, **/*.csproj, .editorconfig
 
-- [ ] 2. **Core Interfaces Definition**
+- [x] 2. **Core Interfaces Definition**
 
   **What to do**:
   - Define `IState` interface with state properties
@@ -297,7 +297,7 @@ Wave FINAL (Integration + Verification):
   - Message: `feat(core): define core interfaces`
   - Files: DAGLLM.Core/Interfaces/*.cs
 
-- [ ] 3. **State Implementation with Reducers**
+- [x] 3. **State Implementation with Reducers**
 
   **What to do**:
   - Create `WorkflowState` record with common fields: Input, Messages, Context, Status, Error
@@ -359,7 +359,7 @@ Wave FINAL (Integration + Verification):
   - Message: `feat(core): implement state with reducers`
   - Files: DAGLLM.Core/State/*.cs, DAGLLM.Core.Tests/State/*.cs
 
-- [ ] 4. **Graph Builder with Validation**
+- [x] 4. **Graph Builder with Validation**
 
   **What to do**:
   - Implement `GraphBuilder` fluent API: AddNode(), AddEdge(), SetEntry(), Build()
@@ -422,7 +422,7 @@ Wave FINAL (Integration + Verification):
   - Message: `feat(core): implement graph builder with validation`
   - Files: DAGLLM.Core/Graph/*.cs, DAGLLM.Core.Tests/Graph/*.cs
 
-- [ ] 5. **Sequential Executor**
+- [x] 5. **Sequential Executor**
 
   **What to do**:
   - Implement `WorkflowExecutor` with sequential execution
@@ -488,7 +488,7 @@ Wave FINAL (Integration + Verification):
   - Message: `feat(core): implement sequential executor`
   - Files: DAGLLM.Core/Executor/*.cs, DAGLLM.Core.Tests/Executor/*.cs
 
-- [ ] 6. **Checkpointer (File-Based JSON)**
+- [x] 6. **Checkpointer (File-Based JSON)**
 
   **What to do**:
   - Implement `JsonCheckpointer` using file system
@@ -544,7 +544,7 @@ Wave FINAL (Integration + Verification):
   - Message: `feat(core): implement file-based checkpointer`
   - Files: DAGLLM.Core/Checkpoint/*.cs, DAGLLM.Core.Tests/Checkpoint/*.cs
 
-- [ ] 7. **Event Stream (SSE)**
+- [x] 7. **Event Stream (SSE)**
 
   **What to do**:
   - Define `WorkflowEvent` record: Type, NodeId, Timestamp, Data
@@ -602,7 +602,7 @@ Wave FINAL (Integration + Verification):
 
 ---
 
-- [ ] 8. **LLM Node Adapter**
+- [x] 8. **LLM Node Adapter**
 
   **What to do**:
   - Define `LlmNodeConfig`: SystemPrompt, Model, Temperature
@@ -657,167 +657,10 @@ Wave FINAL (Integration + Verification):
   - Message: `feat(providers): add LLM node`
   - Files: DAGLLM.Core/Nodes/LlmNode.cs, DAGLLM.Core.Tests/Nodes/LlmNode_Tests.cs
 
-- [ ] 9. **SkillMatch Node**
-
-  **What to do**:
-  - Define `ISkillRegistry` interface: `MatchSkills(query) → List<SkillMatch>`
-  - Implement `SkillMatchNode : INode`
-  - Execute: Call registry with state.Input
-  - Return output: `{ matched_skill: skill_id, all_matches: [...] }`
-  - Router: If matched_skill exists → skill handler, else → RAG
-  - Write unit tests
-
-  **Must NOT do**:
-  - NO actual skill execution (just matching)
-
-  **Recommended Agent Profile**:
-  - **Category**: `quick`
-    - Reason: Simple lookup and routing
-  - **Skills**: []
-
-  **Parallelization**:
-  - **Can Run In Parallel**: YES (with Tasks 8, 10-12)
-  - **Parallel Group**: Wave 2
-  - **Blocks**: Task 15
-  - **Blocked By**: Task 5
-
-  **References**:
-  - Skill matching pattern: keyword/embedding similarity
-
-  **Acceptance Criteria**:
-  - [ ] Node matches skills from registry
-  - [ ] Output contains matched skill ID
-  - [ ] `dotnet test --filter "SkillMatchNode"` passes
-
-  **QA Scenarios**:
-  ```
-  Scenario: Skill match found
-    Tool: Bash (dotnet test)
-    Steps:
-      1. dotnet test DAGLLM.Core.Tests --filter "SkillMatchNode_Tests.MatchFound"
-    Expected Result: Passed: 1, matched_skill is not null
-    Evidence: .sisyphus/evidence/task-09-skill-match.txt
-
-  Scenario: No skill match
-    Tool: Bash (dotnet test)
-    Steps:
-      1. dotnet test DAGLLM.Core.Tests --filter "SkillMatchNode_Tests.NoMatch"
-    Expected Result: Passed: 1, matched_skill is null
-    Evidence: .sisyphus/evidence/task-09-no-match.txt
-  ```
-
-  **Commit**: YES
-  - Message: `feat(providers): add SkillMatch node`
-  - Files: DAGLLM.Core/Nodes/SkillMatchNode.cs, DAGLLM.Core/Services/ISkillRegistry.cs
-
-- [ ] 10. **RAG Search Node**
-
-  **What to do**:
-  - Define `IRagService` interface: `SearchAsync(query, topK) → List<RagResult>`
-  - Implement `RagSearchNode : INode`
-  - Execute: Call service with state.Input
-  - Return output: `{ rag_results: [...], rag_sources: [...] }`
-  - Router: If results.Count > 0 → generate, else → web_search
-  - Write unit tests
-
-  **Must NOT do**:
-  - NO actual vector DB (mock for now)
-  - NO embedding generation (assume pre-embedded)
-
-  **Recommended Agent Profile**:
-  - **Category**: `quick`
-    - Reason: Interface definition and simple node
-  - **Skills**: []
-
-  **Parallelization**:
-  - **Can Run In Parallel**: YES (with Tasks 8-9, 11-12)
-  - **Parallel Group**: Wave 2
-  - **Blocks**: Task 15
-  - **Blocked By**: Task 5
-
-  **References**:
-  - RAG pattern: query → embedding → vector search → results
-
-  **Acceptance Criteria**:
-  - [ ] Node calls IRagService
-  - [ ] Results added to state
-  - [ ] `dotnet test --filter "RagSearchNode"` passes
-
-  **QA Scenarios**:
-  ```
-  Scenario: RAG returns results
-    Tool: Bash (dotnet test)
-    Steps:
-      1. dotnet test DAGLLM.Core.Tests --filter "RagSearchNode_Tests.ReturnsResults"
-    Expected Result: Passed: 1, rag_results.Count > 0
-    Evidence: .sisyphus/evidence/task-10-rag-results.txt
-
-  Scenario: RAG no results
-    Tool: Bash (dotnet test)
-    Steps:
-      1. dotnet test DAGLLM.Core.Tests --filter "RagSearchNode_Tests.NoResults"
-    Expected Result: Passed: 1, rag_results is empty
-    Evidence: .sisyphus/evidence/task-10-rag-empty.txt
-  ```
-
-  **Commit**: YES
-  - Message: `feat(providers): add RAG search node`
-  - Files: DAGLLM.Core/Nodes/RagSearchNode.cs, DAGLLM.Core/Services/IRagService.cs
-
-- [ ] 11. **WebSearch Node**
-
-  **What to do**:
-  - Define `IWebSearchService` interface
-  - Implement `WebSearchNode : INode`
-  - Execute: Call service with state.Input
-  - Return output: `{ web_search_results: "..." }`
-  - Router: If results exist → generate, else → fallback
-  - Write unit tests
-
-  **Must NOT do**:
-  - NO actual API calls in tests (mock)
-
-  **Recommended Agent Profile**:
-  - **Category**: `quick`
-    - Reason: Interface and simple node
-  - **Skills**: []
-
-  **Parallelization**:
-  - **Can Run In Parallel**: YES (with Tasks 8-10, 12)
-  - **Parallel Group**: Wave 2
-  - **Blocks**: Task 15
-  - **Blocked By**: Task 5
-
-  **References**:
-  - `/Users/xsp/RiderProjects/CodeAgent/CodeAgentDemo/Tools/WebSearchTool.cs` - Exa AI pattern
-
-  **Acceptance Criteria**:
-  - [ ] Node calls IWebSearchService
-  - [ ] Results added to state
-  - [ ] `dotnet test --filter "WebSearchNode"` passes
-
-  **QA Scenarios**:
-  ```
-  Scenario: Web search returns results
-    Tool: Bash (dotnet test)
-    Steps:
-      1. dotnet test DAGLLM.Core.Tests --filter "WebSearchNode_Tests.ReturnsResults"
-    Expected Result: Passed: 1, web_search_results is not empty
-    Evidence: .sisyphus/evidence/task-11-web-results.txt
-
-  Scenario: Web search fails gracefully
-    Tool: Bash (dotnet test)
-    Steps:
-      1. dotnet test DAGLLM.Core.Tests --filter "WebSearchNode_Tests.HandlesError"
-    Expected Result: Passed: 1, error in state, continues to fallback
-    Evidence: .sisyphus/evidence/task-11-web-error.txt
-  ```
-
-  **Commit**: YES
-  - Message: `feat(providers): add WebSearch node`
-  - Files: DAGLLM.Core/Nodes/WebSearchNode.cs, DAGLLM.Core/Services/IWebSearchService.cs
-
-- [ ] 12. **Fallback Node**
+- [x] 9. **SkillMatch Node**
+- [x] 10. **RAG Search Node**
+- [x] 11. **WebSearch Node**
+- [x] 12. **Fallback Node**
 
   **What to do**:
   - Implement `FallbackNode : INode`
@@ -862,7 +705,7 @@ Wave FINAL (Integration + Verification):
   - Message: `feat(providers): add Fallback node`
   - Files: DAGLLM.Core/Nodes/FallbackNode.cs, DAGLLM.Core.Tests/Nodes/FallbackNode_Tests.cs
 
-- [ ] 13. **ASP.NET Core API Setup**
+- [x] 13. **ASP.NET Core API Setup**
 
   **What to do**:
   - Create DAGLLM.Api project (ASP.NET Core 8)

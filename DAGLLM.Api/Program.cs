@@ -1,4 +1,5 @@
 using DAGLLM.Core;
+using DAGLLM.Api.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,6 +7,8 @@ builder.WebHost.UseUrls("http://0.0.0.0:5050");
 
 builder.Services.AddCoreServices();
 builder.Services.AddProviders();
+
+builder.Services.AddSingleton<WorkflowStorage>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -41,6 +44,8 @@ if (app.Environment.IsDevelopment())
 app.UseCors("ReactFrontend");
 
 app.UseStaticFiles();
+
+app.MapWorkflowEndpoints();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }))
    .WithTags("Health");

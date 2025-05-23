@@ -4,7 +4,16 @@
   "session_ids": [
     "ses_2efe6b012ffebqrwyOYmQeS10O",
     "ses_2ef3e669fffevcfyAdqpxTe0tC",
-    "ses_2ef3d5f13ffecxRtHvl1JZUIRG"
+    "ses_2ef3d5f13ffecxRtHvl1JZUIRG",
+    "ses_2ef380e2bffeidi3dddkrEII7m",
+    "ses_2ef34ee86ffeO067jm3RhXAwoo",
+    "ses_2ef2e0f30fferfxf8j4aRdRH5H",
+    "ses_2ef26857affetW4EY6K1UZpg52",
+    "ses_2ef1a1175ffeUyQXDqtFsjp4Oz",
+    "ses_2ef125360ffePkgjjURCc3L3Vm",
+    "ses_2ef09bf0affeRRw3jQ8bF8Q62v",
+    "ses_2eefe712fffez8pLGk8qVoNQQ1",
+    "ses_2eee3af2effeUE2eRfStXJP1uC"
   ],
   "plan_name": "dagllm-framework",
   "agent": "atlas"
