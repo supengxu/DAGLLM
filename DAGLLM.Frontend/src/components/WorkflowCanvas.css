@@ -1,0 +1,168 @@
+/* Workflow Canvas Styles */
+
+.workflow-canvas {
+  width: 100%;
+  height: 100%;
+  background: var(--color-bg-primary);
+}
+
+/* React Flow Customization */
+.react-flow {
+  background: var(--color-bg-primary);
+}
+
+.react-flow__background {
+  background: 
+    radial-gradient(circle at 1px 1px, var(--color-border-default) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+.react-flow__node {
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.react-flow__node.selected {
+  box-shadow: none !important;
+}
+
+/* Edge Styles */
+.react-flow__edge-path {
+  stroke: var(--color-border-default);
+  stroke-width: 2;
+  transition: stroke var(--transition-fast);
+}
+
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: var(--color-accent-primary);
+  stroke-width: 3;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--color-accent-primary);
+  stroke-width: 3;
+}
+
+.react-flow__edge.animated .react-flow__edge-path {
+  stroke: var(--color-accent-primary);
+  stroke-dasharray: 5;
+  animation: flowAnimation 1s linear infinite;
+}
+
+@keyframes flowAnimation {
+  from {
+    stroke-dashoffset: 10;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Connection Line */
+.react-flow__connection-line {
+  stroke: var(--color-accent-primary);
+  stroke-width: 2;
+}
+
+/* Minimap */
+.react-flow__minimap {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+}
+
+.react-flow__minimap-mask {
+  fill: var(--color-bg-primary);
+  fill-opacity: 0.8;
+}
+
+.react-flow__minimap-node {
+  fill: var(--color-accent-primary);
+}
+
+/* Controls */
+.react-flow__controls {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.react-flow__controls-button {
+  background: var(--color-bg-tertiary);
+  border: none;
+  border-bottom: 1px solid var(--color-border-default);
+  color: var(--color-text-secondary);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
+}
+
+.react-flow__controls-button svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* Attribution */
+.react-flow__attribution {
+  display: none;
+}
+
+/* Selection */
+.react-flow__selection {
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px dashed var(--color-accent-primary);
+}
+
+/* Drop Target Indicator */
+.react-flow__pane.dragging-over {
+  cursor: copy;
+}
+
+/* Loading State */
+.workflow-canvas.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.workflow-canvas-loading {
+  text-align: center;
+}
+
+.workflow-canvas-loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--color-border-default);
+  border-top-color: var(--color-accent-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto var(--space-4);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.workflow-canvas-loading-text {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}

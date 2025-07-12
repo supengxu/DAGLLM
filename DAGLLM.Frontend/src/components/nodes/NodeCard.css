@@ -1,0 +1,247 @@
+/* Node Card Component Styles */
+
+.node-card {
+  position: relative;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  min-width: 200px;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  transition: all var(--transition-base);
+  cursor: grab;
+}
+
+.node-card:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.node-card:active {
+  cursor: grabbing;
+}
+
+/* Selected State */
+.node-card.selected {
+  border-color: var(--color-accent-primary);
+  box-shadow: var(--shadow-glow-primary);
+}
+
+/* Status Variants */
+.node-card.status-idle {
+  border-left: 3px solid var(--color-status-idle);
+}
+
+.node-card.status-running {
+  border-left: 3px solid var(--color-status-running);
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+.node-card.status-completed {
+  border-left: 3px solid var(--color-status-completed);
+}
+
+.node-card.status-error {
+  border-left: 3px solid var(--color-status-error);
+  box-shadow: var(--shadow-glow-error);
+}
+
+/* Node Type Colors */
+.node-card.type-llm {
+  border-top: 2px solid var(--color-node-llm);
+}
+
+.node-card.type-skillmatch {
+  border-top: 2px solid var(--color-node-skill);
+}
+
+.node-card.type-ragsearch {
+  border-top: 2px solid var(--color-node-rag);
+}
+
+.node-card.type-websearch {
+  border-top: 2px solid var(--color-node-web);
+}
+
+.node-card.type-fallback {
+  border-top: 2px solid var(--color-node-fallback);
+}
+
+/* Header */
+.node-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.node-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+}
+
+.type-llm .node-card-icon { background: rgba(0, 240, 255, 0.1); color: var(--color-node-llm); }
+.type-skillmatch .node-card-icon { background: rgba(255, 0, 110, 0.1); color: var(--color-node-skill); }
+.type-ragsearch .node-card-icon { background: rgba(131, 56, 236, 0.1); color: var(--color-node-rag); }
+.type-websearch .node-card-icon { background: rgba(6, 255, 165, 0.1); color: var(--color-node-web); }
+.type-fallback .node-card-icon { background: rgba(255, 183, 3, 0.1); color: var(--color-node-fallback); }
+
+.node-card-title {
+  flex: 1;
+  font-weight: var(--font-semibold);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.node-card-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.node-card-status.idle { background: var(--color-status-idle); }
+.node-card-status.running { 
+  background: var(--color-status-running); 
+  animation: pulse 1s ease-in-out infinite;
+}
+.node-card-status.completed { background: var(--color-status-completed); }
+.node-card-status.error { background: var(--color-status-error); }
+
+/* Body */
+.node-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.node-card-config {
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  max-height: 100px;
+  overflow-y: auto;
+}
+
+.node-card-config pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Config Editor */
+.node-card-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.node-card-editor textarea {
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  color: var(--color-text-primary);
+  resize: vertical;
+  min-height: 60px;
+}
+
+.node-card-editor textarea:focus {
+  border-color: var(--color-accent-primary);
+  outline: none;
+}
+
+.node-card-actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+.node-card-btn {
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.node-card-btn:hover {
+  background: var(--color-accent-primary);
+  color: var(--color-bg-primary);
+  border-color: var(--color-accent-primary);
+}
+
+/* Handle Styles */
+.react-flow__handle {
+  width: 10px !important;
+  height: 10px !important;
+  background: var(--color-bg-elevated) !important;
+  border: 2px solid var(--color-border-default) !important;
+  transition: all var(--transition-fast);
+}
+
+.react-flow__handle:hover {
+  background: var(--color-accent-primary) !important;
+  border-color: var(--color-accent-primary) !important;
+  transform: scale(1.2);
+}
+
+.react-flow__handle-top {
+  top: -5px !important;
+}
+
+.react-flow__handle-bottom {
+  bottom: -5px !important;
+}
+
+.react-flow__handle-left {
+  left: -5px !important;
+}
+
+.react-flow__handle-right {
+  right: -5px !important;
+}
+
+.react-flow__handle.connecting {
+  background: var(--color-accent-primary) !important;
+  border-color: var(--color-accent-primary) !important;
+}
+
+.react-flow__handle.connected {
+  background: var(--color-accent-success) !important;
+  border-color: var(--color-accent-success) !important;
+}
+
+/* Animations */
+@keyframes pulse-glow {
+  0%, 100% { 
+    box-shadow: 0 0 5px var(--color-status-running);
+  }
+  50% { 
+    box-shadow: 0 0 15px var(--color-status-running), 0 0 30px var(--color-status-running);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.2); }
+}
