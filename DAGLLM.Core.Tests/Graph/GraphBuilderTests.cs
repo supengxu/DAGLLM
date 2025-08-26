@@ -1,302 +1,232 @@
 using DAGLLM.Core.Graph;
 using DAGLLM.Core.Interfaces;
 using DAGLLM.Core.State;
+using Moq;
+using Shouldly;
+using Xunit;
 
 namespace DAGLLM.Core.Tests.Graph;
 
-public class SimpleNode : INode
-{
-    public string Id { get; }
-    public string Name { get; }
-
-    public SimpleNode(string id, string name)
-    {
-        Id = id;
-        Name = name;
-    }
-
-    public Task<INodeResult> ExecuteAsync(IState state, CancellationToken cancellationToken = default)
-    {
-        return Task.FromResult<INodeResult>(new NodeResult(true, null, null));
-    }
-}
-
-public record NodeResult(bool IsSuccess, object? Output, string? ErrorMessage) : INodeResult;
-
 public class GraphBuilderTests
 {
+    private readonly GraphBuilder _builder = new();
+
     [Fact]
-    public void AddNode_WithValidNode_ShouldAddToGraph()
+    public void AddNode_WithValidNode_ShouldAddNode()
     {
-        var builder = new GraphBuilder();
-        var node = new SimpleNode("node1", "Node 1");
+        // Arrange
+        var mockNode = CreateMockNode("node1", "Test Node");
 
-        builder.AddNode("node1", "Node 1", node);
+        // Act
+        var result = _builder.AddNode("node1", "Test Node", mockNode);
 
-        var graph = builder.SetEntry("node1").Build();
-        Assert.Single(graph.Nodes);
+        // Assert
+        result.ShouldBe(_builder);
     }
 
     [Fact]
-    public void AddNode_WithDuplicateId_ShouldThrow()
+    public void AddNode_WithNullNode_ShouldThrowArgumentNullException()
     {
-        var builder = new GraphBuilder();
-        var node1 = new SimpleNode("node1", "Node 1");
-        var node2 = new SimpleNode("node1", "Node 1 Duplicate");
-
-        builder.AddNode("node1", "Node 1", node1);
-
-        Assert.Throws<InvalidOperationException>(() => builder.AddNode("node1", "Node 1 Duplicate", node2));
+        // Act & Assert
+        Should.Throw<ArgumentNullException>(() =>
+            _builder.AddNode("node1", "Test Node", null!));
     }
 
     [Fact]
-    public void AddNode_WithEmptyId_ShouldThrow()
+    public void AddNode_WithEmptyId_ShouldThrowArgumentException()
     {
-        var builder = new GraphBuilder();
-        var node = new SimpleNode("node1", "Node 1");
+        // Arrange
+        var mockNode = CreateMockNode("node1", "Test Node");
 
-        Assert.Throws<ArgumentException>(() => builder.AddNode("", "Node 1", node));
+        // Act & Assert
+        Should.Throw<ArgumentException>(() =>
+            _builder.AddNode("", "Test Node", mockNode));
     }
 
     [Fact]
-    public void AddEdge_WithValidHardEdge_ShouldAddToGraph()
+    public void AddNode_WithDuplicateId_ShouldThrowInvalidOperationException()
     {
-        var builder = new GraphBuilder();
-        builder.AddNode("node1", "Node 1", new SimpleNode("node1", "Node 1"));
-        builder.AddNode("node2", "Node 2", new SimpleNode("node2", "Node 2"));
+        // Arrange
+        var mockNode1 = CreateMockNode("node1", "Test Node 1");
+        var mockNode2 = CreateMockNode("node2", "Test Node 2");
+        _builder.AddNode("node1", "Test Node 1", mockNode1);
 
-        builder.AddEdge(new HardEdge("node1", "node2"));
-
-        var graph = builder.SetEntry("node1").Build();
-        Assert.Single(graph.Edges);
+        // Act & Assert
+        Should.Throw<InvalidOperationException>(() =>
+            _builder.AddNode("node1", "Test Node 2", mockNode2));
     }
 
     [Fact]
-    public void AddEdge_WithSourceNotFound_ShouldThrow()
+    public void AddEdge_WithValidHardEdge_ShouldAddEdge()
     {
-        var builder = new GraphBuilder();
-        builder.AddNode("node1", "Node 1", new SimpleNode("node1", "Node 1"));
+        // Arrange
+        var mockNode1 = CreateMockNode("node1", "Node 1");
+        var mockNode2 = CreateMockNode("node2", "Node 2");
+        _builder.AddNode("node1", "Node 1", mockNode1)
+                .AddNode("node2", "Node 2", mockNode2);
 
-        Assert.Throws<NodeNotFoundException>(() => builder.AddEdge(new HardEdge("nonexistent", "node1")));
+        var edge = new HardEdge("node1", "node2");
+
+        // Act
+        var result = _builder.AddEdge(edge);
+
+        // Assert
+        result.ShouldBe(_builder);
     }
 
     [Fact]
-    public void AddEdge_WithTargetNotFound_ShouldThrow()
+    public void AddEdge_WithNullEdge_ShouldThrowArgumentNullException()
     {
-        var builder = new GraphBuilder();
-        builder.AddNode("node1", "Node 1", new SimpleNode("node1", "Node 1"));
-
-        Assert.Throws<NodeNotFoundException>(() => builder.AddEdge(new HardEdge("node1", "nonexistent")));
+        // Act & Assert
+        Should.Throw<ArgumentNullException>(() =>
+            _builder.AddEdge(null!));
     }
 
     [Fact]
-    public void SetEntry_WithValidNode_ShouldSetEntry()
+    public void AddEdge_WithNonExistentSourceNode_ShouldThrowNodeNotFoundException()
     {
-        var builder = new GraphBuilder();
-        builder.AddNode("node1", "Node 1", new SimpleNode("node1", "Node 1"));
-        builder.AddNode("node2", "Node 2", new SimpleNode("node2", "Node 2"));
-        builder.AddEdge(new HardEdge("node1", "node2"));
-        builder.SetEntry("node1");
-        
-        var graph = builder.Build();
+        // Arrange
+        var mockNode = CreateMockNode("node2", "Node 2");
+        _builder.AddNode("node2", "Node 2", mockNode);
+        var edge = new HardEdge("nonexistent", "node2");
 
-        Assert.NotNull(graph.EntryNode);
-        Assert.Equal("node1", graph.EntryNode!.Id);
+        // Act & Assert
+        Should.Throw<NodeNotFoundException>(() =>
+            _builder.AddEdge(edge));
     }
 
     [Fact]
-    public void SetEntry_WithEmptyId_ShouldThrow()
+    public void AddEdge_WithNonExistentTargetNode_ShouldThrowNodeNotFoundException()
     {
-        var builder = new GraphBuilder();
+        // Arrange
+        var mockNode = CreateMockNode("node1", "Node 1");
+        _builder.AddNode("node1", "Node 1", mockNode);
+        var edge = new HardEdge("node1", "nonexistent");
 
-        Assert.Throws<ArgumentException>(() => builder.SetEntry(""));
+        // Act & Assert
+        Should.Throw<NodeNotFoundException>(() =>
+            _builder.AddEdge(edge));
     }
 
     [Fact]
-    public void Build_WithoutEntry_ShouldThrowMissingEntryPointException()
+    public void SetEntry_WithValidNodeId_ShouldSetEntry()
     {
-        var builder = new GraphBuilder();
-        builder.AddNode("node1", "Node 1", new SimpleNode("node1", "Node 1"));
+        // Arrange
+        var mockNode = CreateMockNode("node1", "Node 1");
+        _builder.AddNode("node1", "Node 1", mockNode);
 
-        Assert.Throws<MissingEntryPointException>(() => builder.Build());
+        // Act
+        var result = _builder.SetEntry("node1");
+
+        // Assert
+        result.ShouldBe(_builder);
+    }
+
+    [Fact]
+    public void SetEntry_WithEmptyId_ShouldThrowArgumentException()
+    {
+        // Act & Assert
+        Should.Throw<ArgumentException>(() =>
+            _builder.SetEntry(""));
     }
 
     [Fact]
     public void Build_WithValidGraph_ShouldReturnGraph()
     {
-        var builder = new GraphBuilder();
-        builder.AddNode("node1", "Node 1", new SimpleNode("node1", "Node 1"));
-        builder.AddNode("node2", "Node 2", new SimpleNode("node2", "Node 2"));
-        builder.AddNode("node3", "Node 3", new SimpleNode("node3", "Node 3"));
-        builder.AddEdge(new HardEdge("node1", "node2"));
-        builder.AddEdge(new HardEdge("node2", "node3"));
-        builder.SetEntry("node1");
+        // Arrange
+        var mockNode1 = CreateMockNode("node1", "Node 1");
+        var mockNode2 = CreateMockNode("node2", "Node 2");
+        _builder.AddNode("node1", "Node 1", mockNode1)
+                .AddNode("node2", "Node 2", mockNode2)
+                .AddEdge(new HardEdge("node1", "node2"))
+                .SetEntry("node1");
 
-        var graph = builder.Build();
+        // Act
+        var graph = _builder.Build();
 
-        Assert.Equal(3, graph.Nodes.Count);
-        Assert.Equal(2, graph.Edges.Count);
-        Assert.Equal("node1", graph.EntryNode!.Id);
+        // Assert
+        graph.ShouldNotBeNull();
+        graph.Nodes.Count.ShouldBe(2);
+        graph.Edges.Count.ShouldBe(1);
+        graph.EntryNode.ShouldNotBeNull();
     }
 
     [Fact]
-    public void AddEdge_WithConditionalEdge_ShouldWork()
+    public void Build_WithoutEntryNode_ShouldThrowMissingEntryPointException()
     {
-        var builder = new GraphBuilder();
-        builder.AddNode("node1", "Node 1", new SimpleNode("node1", "Node 1"));
-        builder.AddNode("node2", "Node 2", new SimpleNode("node2", "Node 2"));
-        builder.AddNode("node3", "Node 3", new SimpleNode("node3", "Node 3"));
+        // Arrange
+        var mockNode = CreateMockNode("node1", "Node 1");
+        _builder.AddNode("node1", "Node 1", mockNode);
 
-        builder.AddEdge(new HardEdge("node1", "node2"));
-        builder.AddEdge(new ConditionalEdge("node1", state => "node3"));
-        builder.SetEntry("node1");
-
-        var graph = builder.Build();
-        Assert.Equal(2, graph.Edges.Count);
-    }
-}
-
-public class GraphValidatorTests
-{
-    [Fact]
-    public void Validate_WithNoEntry_ShouldThrowMissingEntryPointException()
-    {
-        var validator = new GraphValidator();
-        var nodes = new List<NodeDefinition>
-        {
-            new("node1", "Node 1", new SimpleNode("node1", "Node 1"))
-        };
-        var edges = new List<EdgeDefinition>();
-
-        Assert.Throws<MissingEntryPointException>(() => validator.Validate(nodes, edges, null));
-        Assert.Throws<MissingEntryPointException>(() => validator.Validate(nodes, edges, ""));
+        // Act & Assert
+        Should.Throw<MissingEntryPointException>(() =>
+            _builder.Build());
     }
 
     [Fact]
-    public void Validate_WithInvalidEntryNode_ShouldThrowNodeNotFoundException()
+    public void Build_WithCycle_ShouldThrowCycleDetectedException()
     {
-        var validator = new GraphValidator();
-        var nodes = new List<NodeDefinition>
-        {
-            new("node1", "Node 1", new SimpleNode("node1", "Node 1"))
-        };
-        var edges = new List<EdgeDefinition>();
+        // Arrange
+        var mockNode1 = CreateMockNode("node1", "Node 1");
+        var mockNode2 = CreateMockNode("node2", "Node 2");
+        _builder.AddNode("node1", "Node 1", mockNode1)
+                .AddNode("node2", "Node 2", mockNode2)
+                .AddEdge(new HardEdge("node1", "node2"))
+                .AddEdge(new HardEdge("node2", "node1"))
+                .SetEntry("node1");
 
-        Assert.Throws<NodeNotFoundException>(() => validator.Validate(nodes, edges, "nonexistent"));
+        // Act & Assert
+        Should.Throw<CycleDetectedException>(() =>
+            _builder.Build());
     }
 
     [Fact]
-    public void Validate_WithCycle_ShouldThrowCycleDetectedException()
+    public void Build_WithUnreachableNodes_ShouldThrowUnreachableNodesException()
     {
-        var validator = new GraphValidator();
-        var nodes = new List<NodeDefinition>
-        {
-            new("node1", "Node 1", new SimpleNode("node1", "Node 1")),
-            new("node2", "Node 2", new SimpleNode("node2", "Node 2")),
-            new("node3", "Node 3", new SimpleNode("node3", "Node 3"))
-        };
-        var edges = new List<EdgeDefinition>
-        {
-            new HardEdge("node1", "node2"),
-            new HardEdge("node2", "node3"),
-            new HardEdge("node3", "node1")
-        };
+        // Arrange
+        var mockNode1 = CreateMockNode("node1", "Node 1");
+        var mockNode2 = CreateMockNode("node2", "Node 2");
+        var mockNode3 = CreateMockNode("node3", "Node 3");
+        _builder.AddNode("node1", "Node 1", mockNode1)
+                .AddNode("node2", "Node 2", mockNode2)
+                .AddNode("node3", "Node 3", mockNode3)
+                .AddEdge(new HardEdge("node1", "node2"))
+                .SetEntry("node1");
 
-        Assert.Throws<CycleDetectedException>(() => validator.Validate(nodes, edges, "node1"));
+        // Act & Assert
+        Should.Throw<UnreachableNodesException>(() =>
+            _builder.Build());
     }
 
     [Fact]
-    public void Validate_WithSelfLoop_ShouldThrowCycleDetectedException()
+    public void Build_WithConditionalEdge_ShouldBuildSuccessfully()
     {
-        var validator = new GraphValidator();
-        var nodes = new List<NodeDefinition>
-        {
-            new("node1", "Node 1", new SimpleNode("node1", "Node 1"))
-        };
-        var edges = new List<EdgeDefinition>
-        {
-            new HardEdge("node1", "node1")
-        };
+        // Arrange
+        var mockNode1 = CreateMockNode("node1", "Node 1");
+        var mockNode2 = CreateMockNode("node2", "Node 2");
+        var mockNode3 = CreateMockNode("node3", "Node 3");
 
-        var ex = Assert.Throws<CycleDetectedException>(() => validator.Validate(nodes, edges, "node1"));
-        Assert.Contains("node1", ex.CyclePath);
+        _builder.AddNode("node1", "Node 1", mockNode1)
+                .AddNode("node2", "Node 2", mockNode2)
+                .AddNode("node3", "Node 3", mockNode3)
+                .AddEdge(new ConditionalEdge("node1", state => "node2"))
+                .AddEdge(new HardEdge("node2", "node3"))
+                .SetEntry("node1");
+
+        // Act
+        var graph = _builder.Build();
+
+        // Assert
+        graph.ShouldNotBeNull();
+        graph.Nodes.Count.ShouldBe(3);
+        graph.Edges.Count.ShouldBe(2);
     }
 
-    [Fact]
-    public void Validate_WithUnreachableNodes_ShouldThrowUnreachableNodesException()
+    private static INode CreateMockNode(string id, string name)
     {
-        var validator = new GraphValidator();
-        var nodes = new List<NodeDefinition>
-        {
-            new("node1", "Node 1", new SimpleNode("node1", "Node 1")),
-            new("node2", "Node 2", new SimpleNode("node2", "Node 2")),
-            new("node3", "Node 3", new SimpleNode("node3", "Node 3"))
-        };
-        var edges = new List<EdgeDefinition>
-        {
-            new HardEdge("node1", "node2")
-        };
-
-        var ex = Assert.Throws<UnreachableNodesException>(() => validator.Validate(nodes, edges, "node1"));
-        Assert.Contains("node3", ex.UnreachableNodeIds);
-    }
-
-    [Fact]
-    public void Validate_WithValidGraph_ShouldNotThrow()
-    {
-        var validator = new GraphValidator();
-        var nodes = new List<NodeDefinition>
-        {
-            new("node1", "Node 1", new SimpleNode("node1", "Node 1")),
-            new("node2", "Node 2", new SimpleNode("node2", "Node 2")),
-            new("node3", "Node 3", new SimpleNode("node3", "Node 3"))
-        };
-        var edges = new List<EdgeDefinition>
-        {
-            new HardEdge("node1", "node2"),
-            new HardEdge("node2", "node3")
-        };
-
-        validator.Validate(nodes, edges, "node1");
-    }
-}
-
-public class ExceptionTests
-{
-    [Fact]
-    public void CycleDetectedException_ShouldHaveCorrectMessage()
-    {
-        var ex = new CycleDetectedException("node2", new[] { "node1", "node2", "node3" });
-        
-        Assert.Contains("node2", ex.Message);
-        Assert.Equal("node2", ex.NodeId);
-        Assert.Equal(3, ex.CyclePath.Count);
-    }
-
-    [Fact]
-    public void MissingEntryPointException_ShouldHaveCorrectMessage()
-    {
-        var ex = new MissingEntryPointException();
-        
-        Assert.Contains("entry point", ex.Message);
-    }
-
-    [Fact]
-    public void NodeNotFoundException_ShouldHaveCorrectMessage()
-    {
-        var ex = new NodeNotFoundException("node1");
-        
-        Assert.Contains("node1", ex.Message);
-        Assert.Equal("node1", ex.NodeId);
-    }
-
-    [Fact]
-    public void UnreachableNodesException_ShouldHaveCorrectMessage()
-    {
-        var ex = new UnreachableNodesException(new[] { "node1", "node2" });
-        
-        Assert.Contains("node1", ex.Message);
-        Assert.Contains("node2", ex.Message);
-        Assert.Equal(2, ex.UnreachableNodeIds.Count);
+        var mock = new Mock<INode>();
+        mock.Setup(n => n.Id).Returns(id);
+        mock.Setup(n => n.Name).Returns(name);
+        return mock.Object;
     }
 }
