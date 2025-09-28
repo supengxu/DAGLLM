@@ -109,7 +109,8 @@ public sealed class JsonCheckpointer : ICheckpointer
     private string GetWorkflowDirectory(string workflowId)
     {
         // Sanitize workflowId to prevent directory traversal
-        var safeId = string.Join("_", workflowId.Split(Path.GetInvalidFileNameChars()));
+        var invalidChars = Path.GetInvalidFileNameChars().Concat(new[] { '/', '\\' }).ToArray();
+        var safeId = string.Join("_", workflowId.Split(invalidChars));
         return Path.Combine(_checkpointsDirectory, safeId);
     }
 
@@ -149,13 +150,14 @@ public sealed class JsonCheckpointer : ICheckpointer
             ? ws 
             : WorkflowStatus.NotStarted;
 
-        return new WorkflowState(
-            Input: dto.Input,
-            Messages: messages,
-            Context: convertedContext,
-            Status: status,
-            Error: dto.Error
-        );
+        return new WorkflowState
+        {
+            Input = dto.Input,
+            Messages = messages,
+            Context = convertedContext,
+            Status = status,
+            Error = dto.Error
+        };
     }
 
     private static object ConvertJsonElement(object? value)

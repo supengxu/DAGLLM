@@ -43,6 +43,11 @@ public interface IEdge
 public interface IConditionalEdge : IEdge
 {
     /// <summary>
+    /// Gets all possible target node IDs this edge can route to.
+    /// </summary>
+    IReadOnlyList<string> PossibleTargets { get; }
+
+    /// <summary>
     /// Evaluates the router function to determine the target node ID.
     /// </summary>
     /// <param name="state">The current workflow state.</param>

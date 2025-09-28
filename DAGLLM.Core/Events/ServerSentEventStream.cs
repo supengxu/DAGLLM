@@ -10,9 +10,15 @@ public sealed class ServerSentEventStream : IEventStream
 {
     private readonly ConcurrentDictionary<string, ConcurrentDictionary<Guid, SubscriberContext>> _subscribers = new();
 
-    public Task EmitAsync(IWorkflowEvent workflowEvent, CancellationToken cancellationToken = default)
+    public async Task EmitAsync(IWorkflowEvent workflowEvent, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException("Use EmitAsync with executionId instead.");
+        var tasks = _subscribers.Values
+            .SelectMany(subscribers => subscribers.Values)
+            .Select(async sub =>
+            {
+                await sub.Channel.Writer.WriteAsync(workflowEvent, cancellationToken);
+            });
+        await Task.WhenAll(tasks);
     }
 
     public Guid AddSubscriber(string executionId, HttpResponse response)

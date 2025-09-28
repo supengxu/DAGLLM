@@ -2,72 +2,64 @@ using DAGLLM.Core.Interfaces;
 
 namespace DAGLLM.Core.State;
 
-public sealed record WorkflowState(
-    string? Input,
-    IReadOnlyList<ChatMessage> Messages,
-    Dictionary<string, object> Context,
-    WorkflowStatus Status,
-    string? Error
-) : IState
+public sealed class WorkflowState : IState
 {
-    object? IState.Input { get => Input; set => throw new NotSupportedException("Use WithInput method for immutable updates"); }
-    IReadOnlyList<object> IState.Messages { get => Messages; set => throw new NotSupportedException("Use WithMessages or AppendMessage method for immutable updates"); }
+    public string? Input { get; set; }
+    public IReadOnlyList<ChatMessage> Messages { get; set; } = new List<ChatMessage>();
+    public Dictionary<string, object> Context { get; set; } = new();
+    public WorkflowStatus Status { get; set; } = WorkflowStatus.NotStarted;
+    public string? Error { get; set; }
+
+    object? IState.Input { get => Input; set => Input = value?.ToString(); }
+    IReadOnlyList<object> IState.Messages
+    {
+        get => Messages.Cast<object>().ToList();
+        set => Messages = value.Select(m => m is ChatMessage cm ? cm : new ChatMessage(ChatRole.User, m?.ToString() ?? "")).ToList();
+    }
     IDictionary<string, object> IState.Context => Context;
-    WorkflowStatus IState.Status { get => Status; set => throw new NotSupportedException("Use WithStatus method for immutable updates"); }
-    Exception? IState.Error { get => string.IsNullOrEmpty(Error) ? null : new Exception(Error); set => throw new NotSupportedException("Use WithError method for immutable updates"); }
+    WorkflowStatus IState.Status { get => Status; set => Status = value; }
+    Exception? IState.Error
+    {
+        get => string.IsNullOrEmpty(Error) ? null : new Exception(Error);
+        set => Error = value?.Message;
+    }
 
-    /// <summary>
-    /// Creates a new workflow state with initial values.
-    /// </summary>
-    public static WorkflowState Initial => new(
-        Input: null,
-        Messages: new List<ChatMessage>(),
-        Context: new Dictionary<string, object>(),
-        Status: WorkflowStatus.NotStarted,
-        Error: null
-    );
+    public static WorkflowState Initial => new();
 
-    /// <summary>
-    /// Creates a copy with updated Input.
-    /// </summary>
-    public WorkflowState WithInput(string? input) => this with { Input = input };
+    public WorkflowState WithInput(string? input)
+    {
+        return new WorkflowState { Input = input, Messages = Messages, Context = Context, Status = Status, Error = Error };
+    }
 
-    /// <summary>
-    /// Creates a copy with updated Messages.
-    /// </summary>
-    public WorkflowState WithMessages(IReadOnlyList<ChatMessage> messages) => this with { Messages = messages };
+    public WorkflowState WithMessages(IReadOnlyList<ChatMessage> messages)
+    {
+        return new WorkflowState { Input = Input, Messages = messages, Context = Context, Status = Status, Error = Error };
+    }
 
-    /// <summary>
-    /// Creates a copy with updated Context.
-    /// </summary>
-    public WorkflowState WithContext(Dictionary<string, object> context) => this with { Context = context };
+    public WorkflowState WithContext(Dictionary<string, object> context)
+    {
+        return new WorkflowState { Input = Input, Messages = Messages, Context = context, Status = Status, Error = Error };
+    }
 
-    /// <summary>
-    /// Creates a copy with updated Status.
-    /// </summary>
-    public WorkflowState WithStatus(WorkflowStatus status) => this with { Status = status };
+    public WorkflowState WithStatus(WorkflowStatus status)
+    {
+        return new WorkflowState { Input = Input, Messages = Messages, Context = Context, Status = status, Error = Error };
+    }
 
-    /// <summary>
-    /// Creates a copy with updated Error.
-    /// </summary>
-    public WorkflowState WithError(string? error) => this with { Error = error };
+    public WorkflowState WithError(string? error)
+    {
+        return new WorkflowState { Input = Input, Messages = Messages, Context = Context, Status = Status, Error = error };
+    }
 
-    /// <summary>
-    /// Creates a copy with updated Messages (append operation).
-    /// </summary>
     public WorkflowState AppendMessage(ChatMessage message)
     {
         var newMessages = new List<ChatMessage>(Messages) { message };
         return WithMessages(newMessages);
     }
 
-    /// <summary>
-    /// Creates a copy with updated Context (merge operation).
-    /// </summary>
     public WorkflowState MergeContext(IDictionary<string, object> updates)
     {
         ArgumentNullException.ThrowIfNull(updates);
-        
         var newContext = new Dictionary<string, object>(Context);
         foreach (var kvp in updates)
         {
@@ -76,14 +68,10 @@ public sealed record WorkflowState(
         return WithContext(newContext);
     }
 
-    /// <summary>
-    /// Applies node outputs to this state using the provided reducer registry.
-    /// </summary>
     public WorkflowState Apply(IDictionary<string, object?> outputs, StateReducerRegistry registry)
     {
         ArgumentNullException.ThrowIfNull(outputs);
         ArgumentNullException.ThrowIfNull(registry);
-        
         var current = this;
 
         foreach (var (fieldName, newValue) in outputs)
@@ -115,17 +103,11 @@ public sealed record WorkflowState(
     }
 }
 
-/// <summary>
-/// Represents a chat message with role and content.
-/// </summary>
 public sealed record ChatMessage(
     ChatRole Role,
     string Content
 );
 
-/// <summary>
-/// Represents the role of a chat message.
-/// </summary>
 public enum ChatRole
 {
     System,

@@ -97,12 +97,15 @@ public class GraphValidator
                 adjacencyList[edge.SourceId] = targets;
             }
             
-            var targetId = edge is ConditionalEdge conditionalEdge 
-                ? conditionalEdge.EvaluateTarget(WorkflowState.Initial) 
-                : edge.TargetId;
-            
-            if (!string.IsNullOrEmpty(targetId))
-                targets.Add(targetId);
+            if (edge is ConditionalEdge conditionalEdge)
+            {
+                targets.AddRange(conditionalEdge.PossibleTargets);
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(edge.TargetId))
+                    targets.Add(edge.TargetId);
+            }
         }
 
         return adjacencyList;

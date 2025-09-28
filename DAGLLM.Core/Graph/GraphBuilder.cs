@@ -29,8 +29,19 @@ public class GraphBuilder
         if (!_nodes.Any(n => n.Id == edge.SourceId))
             throw new NodeNotFoundException(edge.SourceId);
 
-        if (edge is HardEdge hardEdge && !_nodes.Any(n => n.Id == hardEdge.TargetId))
-            throw new NodeNotFoundException(hardEdge.TargetId);
+        if (edge is HardEdge hardEdge)
+        {
+            if (!_nodes.Any(n => n.Id == hardEdge.TargetId))
+                throw new NodeNotFoundException(hardEdge.TargetId);
+        }
+        else if (edge is ConditionalEdge conditionalEdge)
+        {
+            foreach (var targetId in conditionalEdge.PossibleTargets)
+            {
+                if (!_nodes.Any(n => n.Id == targetId))
+                    throw new NodeNotFoundException(targetId);
+            }
+        }
 
         _edges.Add(edge);
         return this;
@@ -63,7 +74,7 @@ public class GraphBuilder
         return edgeDef switch
         {
             HardEdge he => new Edge(he.SourceId, he.TargetId, EdgeType.HardEdge),
-            ConditionalEdge ce => new ConditionalEdgeImpl(ce.SourceId, ce.Router, EdgeType.ConditionalEdge),
+            ConditionalEdge ce => new ConditionalEdgeImpl(ce.SourceId, ce.Router, ce.PossibleTargets, EdgeType.ConditionalEdge),
             _ => throw new InvalidOperationException($"Unknown edge type: {edgeDef.GetType().Name}")
         };
     }
@@ -88,13 +99,15 @@ public class GraphBuilder
         public string TargetId { get; }
         public EdgeType Type { get; }
         public Func<IState, string> Router { get; }
+        public IReadOnlyList<string> PossibleTargets { get; }
 
-        public ConditionalEdgeImpl(string sourceId, Func<IState, string> router, EdgeType type)
+        public ConditionalEdgeImpl(string sourceId, Func<IState, string> router, IReadOnlyList<string> possibleTargets, EdgeType type)
         {
             SourceId = sourceId;
             TargetId = string.Empty;
             Type = type;
             Router = router;
+            PossibleTargets = possibleTargets;
         }
 
         public string EvaluateTarget(IState state) => Router(state);
