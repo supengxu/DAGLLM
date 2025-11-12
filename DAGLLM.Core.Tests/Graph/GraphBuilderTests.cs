@@ -209,7 +209,7 @@ public class GraphBuilderTests
         _builder.AddNode("node1", "Node 1", mockNode1)
                 .AddNode("node2", "Node 2", mockNode2)
                 .AddNode("node3", "Node 3", mockNode3)
-                .AddEdge(new ConditionalEdge("node1", state => "node2"))
+                .AddEdge(new ConditionalEdge("node1", state => "node2", new[] { "node2" }))
                 .AddEdge(new HardEdge("node2", "node3"))
                 .SetEntry("node1");
 
