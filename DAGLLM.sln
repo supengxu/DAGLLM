@@ -1,6 +1,10 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DAGLLM.Core", "DAGLLM.Core\DAGLLM.Core.csproj", "{FF94A473-44B1-4DBC-B74C-352E4260F616}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DAGLLM.Core.Tests", "DAGLLM.Core.Tests\DAGLLM.Core.Tests.csproj", "{3977522B-A320-4D76-A75F-9919D09C561E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DAGLLM.Examples", "DAGLLM.Examples\DAGLLM.Examples.csproj", "{FA1D7A23-3859-43F6-91E6-D1532C6FA5AD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -11,5 +15,13 @@ Global
 		{FF94A473-44B1-4DBC-B74C-352E4260F616}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FF94A473-44B1-4DBC-B74C-352E4260F616}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FF94A473-44B1-4DBC-B74C-352E4260F616}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3977522B-A320-4D76-A75F-9919D09C561E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3977522B-A320-4D76-A75F-9919D09C561E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3977522B-A320-4D76-A75F-9919D09C561E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3977522B-A320-4D76-A75F-9919D09C561E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FA1D7A23-3859-43F6-91E6-D1532C6FA5AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FA1D7A23-3859-43F6-91E6-D1532C6FA5AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FA1D7A23-3859-43F6-91E6-D1532C6FA5AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FA1D7A23-3859-43F6-91E6-D1532C6FA5AD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
