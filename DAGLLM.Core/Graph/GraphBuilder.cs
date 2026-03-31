@@ -11,13 +11,13 @@ public class GraphBuilder
     public GraphBuilder AddNode(string id, string name, INode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        
+
         if (string.IsNullOrEmpty(id))
             throw new ArgumentException("Node ID cannot be empty", nameof(id));
-            
+
         if (_nodes.Any(n => n.Id == id))
             throw new InvalidOperationException($"Node with ID '{id}' already exists");
-            
+
         _nodes.Add(new NodeDefinition(id, name, node));
         return this;
     }
@@ -51,7 +51,7 @@ public class GraphBuilder
     {
         if (string.IsNullOrEmpty(nodeId))
             throw new ArgumentException("Entry node ID cannot be empty", nameof(nodeId));
-            
+
         _entryNodeId = nodeId;
         return this;
     }

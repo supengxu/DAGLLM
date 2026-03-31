@@ -1,12 +1,9 @@
 using System.Runtime.CompilerServices;
 using System.Text;
-using CodeAgentDemo.Models;
-using CodeAgentDemo.Providers;
 using DAGLLM.Core.Executor;
 using DAGLLM.Core.Interfaces;
+using DAGLLM.Core.Providers;
 using DAGLLM.Core.State;
-using ChatMessage = CodeAgentDemo.Models.ChatMessage;
-using ChatRole = CodeAgentDemo.Models.ChatRole;
 
 namespace DAGLLM.Core.Nodes;
 
@@ -68,7 +65,7 @@ public sealed class LlmNode : INode
             }
 
             var responseContent = responseBuilder.ToString();
-            var assistantMessage = ChatMessage.CreateText(ChatRole.Assistant, responseContent);
+            var assistantMessage = new ChatMessage(ChatRole.Assistant, responseContent);
 
             var output = new Dictionary<string, object?>
             {
@@ -93,12 +90,12 @@ public sealed class LlmNode : INode
 
         if (!string.IsNullOrEmpty(_config.SystemPrompt))
         {
-            messages.Add(ChatMessage.CreateText(ChatRole.System, _config.SystemPrompt));
+            messages.Add(new ChatMessage(ChatRole.System, _config.SystemPrompt));
         }
 
         foreach (var msg in state.Messages)
         {
-            messages.Add(ChatMessage.CreateText(
+            messages.Add(new ChatMessage(
                 ConvertRole(msg.Role),
                 msg.Content));
         }
